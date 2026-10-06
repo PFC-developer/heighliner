@@ -8,5 +8,6 @@
     - /go/bin/terrad
   build-env:
     - BUILD_TAGS=muslc
+  pie: true
 
 

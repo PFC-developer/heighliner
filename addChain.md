@@ -19,6 +19,8 @@ Please keep chains in alphabetical order.
 
 `build-env` -> Environment variables to be created during the build.
 
+`pie` -> Set to `true` to build static position-independent executables (`-buildmode=pie`, linked with `-static-pie`) for go builds. Can also be enabled per build with `--pie`.
+
 `pre-build` -> Any extra arguments needed to build the chain binary. 
 
 `build-target` -> The build command specific to the chosen `dockerfile`. For `cosmos`, likely `make install`. For `cargo`, likely `build --release`.

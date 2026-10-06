@@ -22,6 +22,7 @@ type chainConfigFlags struct {
 	number   int16
 	parallel int16
 	race     bool
+	pie      bool
 
 	// chains.yaml parameter override flags
 	orgOverride         string
@@ -67,6 +68,7 @@ const (
 	flagNoCache       = "no-cache"
 	flagNoBuildCache  = "no-build-cache"
 	flagRace          = "race"
+	flagPie           = "pie"
 	flagGoVersion     = "go-version"
 	flagAlpineVersion = "alpine-version"
 )
@@ -178,6 +180,7 @@ An optional flag --tag/-t is now available to override the resulting docker imag
 	buildCmd.PersistentFlags().BoolVarP(&chainConfig.latest, flagLatest, "l", false, "Also push latest tag (for single version build only)")
 	buildCmd.PersistentFlags().BoolVar(&chainConfig.local, flagLocal, false, "Use local directory (not git repository)")
 	buildCmd.PersistentFlags().BoolVar(&chainConfig.race, flagRace, false, "Enable race detector (go builds only)")
+	buildCmd.PersistentFlags().BoolVar(&chainConfig.pie, flagPie, false, "Build static position-independent executables with -buildmode=pie (go builds only, overrides chains.yaml pie: false)")
 
 	// Chain config override flags (overwrites chains.yaml params)
 	buildCmd.PersistentFlags().StringVarP(&chainConfig.orgOverride, flagOrg, "o", "", "github-organization override for building from a fork")

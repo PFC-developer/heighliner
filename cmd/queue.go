@@ -112,6 +112,9 @@ func queueAndBuild(
 		if chainConfig.librariesOverride != "" {
 			chainNodeConfig.Libraries = strings.Split(chainConfig.librariesOverride, " ")
 		}
+		if chainConfig.pie {
+			chainNodeConfig.Pie = true
+		}
 		chainQueuedBuilds := builder.HeighlinerQueuedChainBuilds{ChainConfigs: []builder.ChainNodeDockerBuildConfig{}}
 		if chainConfig.ref != "" || chainConfig.local {
 			chainConfig := builder.ChainNodeDockerBuildConfig{
@@ -150,6 +153,7 @@ func queueAndBuild(
 				BuildDir:           chainConfig.buildDirOverride,
 				Binaries:           strings.Split(chainConfig.binariesOverride, " "),
 				Libraries:          strings.Split(chainConfig.librariesOverride, " "),
+				Pie:                chainConfig.pie,
 			},
 			Ref:    chainConfig.ref,
 			Tag:    chainConfig.tag,

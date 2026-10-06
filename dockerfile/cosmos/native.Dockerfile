@@ -31,6 +31,7 @@ WORKDIR /go/src/${REPO_HOST}/${GITHUB_ORGANIZATION}/${GITHUB_REPO}
 
 ARG BUILD_TARGET
 ARG BUILD_ENV
+ARG PIE
 ARG BUILD_TAGS
 ARG PRE_BUILD
 ARG BUILD_DIR
@@ -44,10 +45,12 @@ RUN set -eux;\
       wget -O /lib/libwasmvm_muslc.a https://${WASMVM_REPO}/releases/download/${WASMVM_VERS}/libwasmvm_muslc.$(uname -m).a;\
       ln /lib/libwasmvm_muslc.a /lib/libwasmvm_muslc.$(uname -m).a;\
     fi;\
-    export CGO_ENABLED=1 LDFLAGS='-linkmode external -extldflags "-static"';\
+    export CGO_ENABLED=1;\
+    if [ "$PIE" = "true" ]; then export LDFLAGS='-linkmode external -extldflags "-static-pie"'; else export LDFLAGS='-linkmode external -extldflags "-static"'; fi;\
     if [ ! -z "$PRE_BUILD" ]; then sh -c "${PRE_BUILD}"; fi;\
     if [ ! -z "$BUILD_TARGET" ]; then\
       if [ ! -z "$BUILD_ENV" ]; then export ${BUILD_ENV}; fi;\
+      if [ "$PIE" = "true" ]; then export GOFLAGS="${GOFLAGS:+$GOFLAGS }-buildmode=pie"; fi;\
       if [ ! -z "$BUILD_TAGS" ]; then export "${BUILD_TAGS}"; fi;\
       if [ ! -z "$BUILD_DIR" ]; then cd "${BUILD_DIR}"; fi;\
       sh -c "${BUILD_TARGET}";\

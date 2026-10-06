@@ -4,7 +4,7 @@ type DockerfileType string
 
 const (
 	DockerfileTypeCosmos    DockerfileType = "cosmos"
-	DockerfileTypeSei DockerfileType = "sei"
+	DockerfileTypeSei       DockerfileType = "sei"
 	DockerfileTypeAvalanche DockerfileType = "avalanche"
 	DockerfileTypeCargo     DockerfileType = "cargo"
 	DockerfileTypeImported  DockerfileType = "imported"
@@ -39,6 +39,7 @@ type ChainNodeConfig struct {
 	PreBuild           string         `yaml:"pre-build"`
 	Platforms          []string       `yaml:"platforms"`
 	BuildEnv           []string       `yaml:"build-env"`
+	Pie                bool           `yaml:"pie"` // build a static position-independent executable (go builds only)
 	BaseImage          string         `yaml:"base-image"`
 }
 

@@ -153,7 +153,6 @@ func rawDockerfile(
 		}
 		return dockerfileEmbeddedOrLocal("sei/native.Dockerfile", dockerfile.CosmosNative)
 
-
 	case DockerfileTypeAvalanche:
 		if useBuildKit {
 			return dockerfileEmbeddedOrLocal("avalanche/Dockerfile", dockerfile.Avalanche)
@@ -390,6 +389,10 @@ func (h *HeighlinerBuilder) buildChainNodeDockerImage(
 	var gv GoVersion
 	var wasmvmVersion string
 	race := ""
+	pie := ""
+	if chainConfig.Build.Pie {
+		pie = "true"
+	}
 
 	modFile, err := getModFile(
 		repoHost, chainConfig.Build.GithubOrganization, chainConfig.Build.GithubRepo,
@@ -458,6 +461,7 @@ func (h *HeighlinerBuilder) buildChainNodeDockerImage(
 		"GO_VERSION":          gv.Version,
 		"WASMVM_VERSION":      wasmvmVersion,
 		"RACE":                race,
+		"PIE":                 pie,
 	}
 
 	ctx, cancel := context.WithTimeout(context.Background(), time.Duration(time.Minute*180))
