@@ -42,6 +42,9 @@ COPY --from=build-env /root/bin /usr/bin
 # Install libraries
 COPY --from=build-env /root/lib /usr/lib
 
+ARG FINAL_IMAGE
+RUN if [ -n "$FINAL_IMAGE" ]; then sh -c "$FINAL_IMAGE"; fi
+
 RUN groupadd -g 1025 -r heighliner && useradd -u 1025 --no-log-init -r -g heighliner heighliner
 WORKDIR /home/heighliner
 RUN chown -R heighliner:heighliner /home/heighliner

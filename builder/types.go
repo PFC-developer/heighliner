@@ -39,6 +39,8 @@ type ChainNodeConfig struct {
 	PreBuild           string         `yaml:"pre-build"`
 	Platforms          []string       `yaml:"platforms"`
 	BuildEnv           []string       `yaml:"build-env"`
+	GoVersion          string         `yaml:"go-version"`
+	AlpineVersion      string         `yaml:"alpine-version"`
 	Pie                bool           `yaml:"pie"` // build a static position-independent executable (go builds only)
 	BaseImage          string         `yaml:"base-image"`
 }

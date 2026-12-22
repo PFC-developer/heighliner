@@ -1,11 +1,21 @@
 package builder
 
 import (
+	"cmp"
 	"sort"
 	"strings"
 
 	"golang.org/x/mod/semver"
 )
+
+func (cfg HeighlinerDockerBuildConfig) resolveGoVersion(chain ChainNodeConfig, moduleVersion string) GoVersion {
+	goVersion := cmp.Or(cfg.GoVersion, chain.GoVersion, moduleVersion)
+	if goVersion == "" {
+		return GoVersion{}
+	}
+	alpineVersion := cmp.Or(cfg.AlpineVersion, chain.AlpineVersion)
+	return GetImageAndVersionForGoVersion(goVersion, alpineVersion)
+}
 
 // To add a new go version, add to `ADD NEW GO VERSION` [1], [2], [3], and [4]
 const (

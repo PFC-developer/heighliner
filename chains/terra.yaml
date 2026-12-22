@@ -3,6 +3,7 @@
   github-organization: phoenix-directive
   github-repo: core
   dockerfile: cosmos
+  alpine-version: "3.22"  # Go 1.25.0 has no Alpine 3.23 image.
   build-target: make install
   binaries:
     - /go/bin/terrad
