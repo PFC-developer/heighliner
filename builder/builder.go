@@ -386,7 +386,6 @@ func (h *HeighlinerBuilder) buildChainNodeDockerImage(
 		buildTimestamp = strconv.FormatInt(time.Now().Unix(), 10)
 	}
 
-	var gv GoVersion
 	var wasmvmVersion string
 	race := ""
 	pie := ""
@@ -399,13 +398,11 @@ func (h *HeighlinerBuilder) buildChainNodeDockerImage(
 		chainConfig.Build.CloneKey, chainConfig.Ref, chainConfig.Build.BuildDir, h.local,
 	)
 
-	goVersion := buildCfg.GoVersion
-	if goVersion == "" && err == nil {
-		goVersion = modFile.Go.Version
+	var moduleVersion string
+	if err == nil && modFile.Go != nil {
+		moduleVersion = modFile.Go.Version
 	}
-	if goVersion != "" {
-		gv = GetImageAndVersionForGoVersion(goVersion, buildCfg.AlpineVersion)
-	}
+	gv := buildCfg.resolveGoVersion(chainConfig.Build, moduleVersion)
 
 	if dockerfile == DockerfileTypeCosmos || dockerfile == DockerfileTypeAvalanche || dockerfile == DockerfileTypeSei {
 		if err != nil {
@@ -422,7 +419,7 @@ func (h *HeighlinerBuilder) buildChainNodeDockerImage(
 			}
 		}
 
-		fmt.Printf("Go version from go.mod: %s, will build with version: %s image: %s\n", modFile.Go.Version, gv.Version, gv.Image)
+		fmt.Printf("Go version from go.mod: %s, will build with version: %s image: %s\n", moduleVersion, gv.Version, gv.Image)
 	}
 
 	fmt.Printf("Building image from %s, resulting docker image tags: +%v\n", buildFrom, imageTags)

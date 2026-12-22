@@ -19,6 +19,10 @@ Please keep chains in alphabetical order.
 
 `build-env` -> Environment variables to be created during the build.
 
+`go-version` -> Override the Go version from go.mod for this chain, for example `go-version: "1.25.7"`. The CLI flag `--go-version` takes precedence.
+
+`alpine-version` -> Override the Alpine version for the Go builder image, for example `alpine-version: "3.22"`. The CLI flag `--alpine-version` takes precedence. Choose a combination published as a Docker golang image.
+
 `pie` -> Set to `true` to build static position-independent executables (`-buildmode=pie`, linked with `-static-pie`) for go builds. Can also be enabled per build with `--pie`.
 
 `pre-build` -> Any extra arguments needed to build the chain binary. 
