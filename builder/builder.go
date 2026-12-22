@@ -496,7 +496,7 @@ func (h *HeighlinerBuilder) buildChainNodeDockerImage(
 			return err
 		}
 	} else {
-		if err := docker.BuildDockerImage(ctx, dfilepath, imageTags, push, buildArgs, buildCfg.NoCache); err != nil {
+		if err := docker.BuildDockerImage(ctx, dfilepath, imageTags, push, buildArgs, buildCfg.NoCache, buildCfg.Platform); err != nil {
 			return err
 		}
 	}

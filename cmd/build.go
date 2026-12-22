@@ -131,6 +131,9 @@ For each tag that doesn't exist in the specified container repository,
 it will be built and pushed`,
 		Run: func(cmd *cobra.Command, args []string) {
 			cmdFlags := cmd.Flags()
+			if buildConfig.UseBuildKit && !cmdFlags.Changed(flagPlatform) {
+				buildConfig.Platform = docker.DefaultPlatforms
+			}
 
 			configFile, _ := cmdFlags.GetString(flagFile)
 			if configFile == "" {
@@ -201,7 +204,7 @@ An optional flag --tag/-t is now available to override the resulting docker imag
 	buildCmd.PersistentFlags().StringVar(&buildConfig.TarExportPath, flagTarExport, "", "File path to export built image as docker tarball")
 	buildCmd.PersistentFlags().BoolVarP(&buildConfig.UseBuildKit, flagUseBuildkit, "b", false, "Use buildkit to build multi-arch images")
 	buildCmd.PersistentFlags().StringVar(&buildConfig.BuildKitAddr, flagBuildkitAddr, docker.BuildKitSock, "Address of the buildkit socket, can be unix, tcp, ssl")
-	buildCmd.PersistentFlags().StringVarP(&buildConfig.Platform, flagPlatform, "p", docker.DefaultPlatforms, "Platforms to build (only applies to buildkit builds with -b)")
+	buildCmd.PersistentFlags().StringVarP(&buildConfig.Platform, flagPlatform, "p", "", "Platforms to build (defaults to the daemon's platform for native builds, linux/arm64 and linux/amd64 for BuildKit)")
 	buildCmd.PersistentFlags().BoolVar(&buildConfig.NoCache, flagNoCache, false, "Don't use docker cache for building")
 	buildCmd.PersistentFlags().BoolVar(&buildConfig.NoBuildCache, flagNoBuildCache, false, "Invalidate caches for clone and build.")
 	buildCmd.PersistentFlags().StringVar(&buildConfig.GoVersion, flagGoVersion, "", "Go version override to use for building (go builds only)")

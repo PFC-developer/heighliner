@@ -110,7 +110,7 @@ RUN bash -c 'set -eux;\
   done'
 
 # Use minimal busybox from infra-toolkit image for final scratch image
-FROM ghcr.io/strangelove-ventures/infra-toolkit:v0.1.12 AS infra-toolkit
+FROM ghcr.io/pfc-validator/infra-toolkit:v0.2.3 AS infra-toolkit
 RUN addgroup --gid 1025 -S heighliner && adduser --uid 1025 -S heighliner -G heighliner
 
 # Use alpine to source the latest CA certificates
@@ -119,13 +119,13 @@ FROM alpine:3 as alpine-3
 # Build final image from scratch
 FROM scratch
 
+# Copy the shell first so the legacy builder initializes the stage for the requested platform.
+COPY --from=infra-toolkit /busybox/busybox /bin/sh
+
 LABEL org.opencontainers.image.source="https://github.com/strangelove-ventures/heighliner"
 
 WORKDIR /bin
 
-# Install minimal busybox as `sh` and `ln` binaries
-# sh allows using `RUN` commands
-COPY --from=infra-toolkit /busybox/busybox /bin/sh
 # ln creates hardlinks for exposed binaries from infra-toolkit min config
 COPY --from=infra-toolkit /busybox/busybox /bin/ln
 
