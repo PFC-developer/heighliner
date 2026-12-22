@@ -8,3 +8,20 @@
     - /go/bin/oraid
   build-env:
     - BUILD_TAGS=muslc
+
+- name: orai-sec
+  dockerfile: none
+  pre-build: |
+    set -eu
+    if [ "$VERSION" != v0.50.17-rc.2 ] || [ "$(dpkg --print-architecture)" != amd64 ]; then
+      echo 'orai-sec requires ref v0.50.17-rc.2 and platform linux/amd64' >&2
+      exit 1
+    fi
+    curl -fsSL -o /usr/bin/oraid https://github.com/oraichain/wasmd/releases/download/v0.50.17-rc.2/oraid-v0.50.17-rc.2-linux-amd64
+    echo '3cb90242a7d5983f690d0ef0696f907414529d15a143e2a080456856c67beb47  /usr/bin/oraid' | sha256sum -c -
+    chmod +x /usr/bin/oraid
+  binaries:
+    - /usr/bin/oraid
+  final-image: mv /usr/bin/oraid /bin/oraid
+  platforms:
+    - linux/amd64
