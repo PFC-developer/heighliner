@@ -144,7 +144,7 @@ FROM alpine:3 as alpine-3
 # Build final image from scratch
 FROM scratch
 
-LABEL org.opencontainers.image.source="https://github.com/strangelove-ventures/heighliner"
+LABEL org.opencontainers.image.source="https://github.com/PFC-developer/heighliner"
 
 WORKDIR /bin
 

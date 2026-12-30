@@ -34,13 +34,16 @@ RUN bash -c 'LIBRARIES_ARR=($LIBRARIES_ENV); for LIBRARY in "${LIBRARIES_ARR[@]}
 
 FROM debian:bullseye
 
-LABEL org.opencontainers.image.source="https://github.com/strangelove-ventures/heighliner"
+LABEL org.opencontainers.image.source="https://github.com/PFC-developer/heighliner"
 
 # Install binaries
 COPY --from=build-env /root/bin /usr/bin
 
 # Install libraries
 COPY --from=build-env /root/lib /usr/lib
+
+ARG FINAL_IMAGE
+RUN if [ -n "$FINAL_IMAGE" ]; then sh -c "$FINAL_IMAGE"; fi
 
 RUN groupadd -g 1025 -r heighliner && useradd -u 1025 --no-log-init -r -g heighliner heighliner
 WORKDIR /home/heighliner

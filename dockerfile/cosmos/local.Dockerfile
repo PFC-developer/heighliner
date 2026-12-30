@@ -137,7 +137,7 @@ RUN bash -c 'set -eux;\
 # Build final image
 FROM scratch
 
-LABEL org.opencontainers.image.source="https://github.com/strangelove-ventures/heighliner"
+LABEL org.opencontainers.image.source="https://github.com/PFC-developer/heighliner"
 
 WORKDIR /bin
 
