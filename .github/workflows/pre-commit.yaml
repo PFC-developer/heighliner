@@ -29,14 +29,14 @@ jobs:
         github.event.pull_request.user.id == 81114960))
     runs-on: heighliner-builder
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       # pre-commit/action installs itself with pip. The runner image has no
       # pip and its system Python is PEP 668 externally-managed, so provide a
       # standalone Python (downloaded over HTTPS) first.
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v7
         with:
           python-version: '3.12'
-      - uses: pre-commit/action@v3.0.0
-      - uses: pre-commit-ci/lite-action@v1.0.1
+      - uses: pre-commit/action@v3.0.1
+      - uses: pre-commit-ci/lite-action@v1.2.0
         # This will tell git to always run the pre-commit hook, even if the commit is a fast-forward
         if: always()

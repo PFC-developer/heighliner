@@ -16,6 +16,7 @@ import (
 	"github.com/moby/buildkit/util/entitlements"
 	"github.com/moby/buildkit/util/progress/progresswriter"
 	"github.com/sirupsen/logrus"
+	"github.com/tonistiigi/fsutil"
 	"golang.org/x/sync/errgroup"
 )
 
@@ -67,7 +68,9 @@ func BuildDockerImageWithBuildKit(
 	}
 
 	dockerConfig := config.LoadDefaultConfigFile(os.Stderr)
-	attachable := []session.Attachable{authprovider.NewDockerAuthProvider(dockerConfig)}
+	attachable := []session.Attachable{authprovider.NewDockerAuthProvider(authprovider.DockerAuthProviderConfig{
+		AuthConfigProvider: authprovider.LoadAuthConfig(dockerConfig),
+	})}
 
 	eg, ctx := errgroup.WithContext(ctx)
 
@@ -112,12 +115,20 @@ func BuildDockerImageWithBuildKit(
 		opts[fmt.Sprintf("build-arg:%s", arg)] = value
 	}
 
-	locals := map[string]string{
-		"context":    ".",
-		"dockerfile": dockerfileDir,
+	contextFS, err := fsutil.NewFS(".")
+	if err != nil {
+		return fmt.Errorf("error reading build context: %v", err)
+	}
+	dockerfileFS, err := fsutil.NewFS(dockerfileDir)
+	if err != nil {
+		return fmt.Errorf("error reading dockerfile directory %s: %v", dockerfileDir, err)
+	}
+	locals := map[string]fsutil.FS{
+		"context":    contextFS,
+		"dockerfile": dockerfileFS,
 	}
 
-	allowed := []entitlements.Entitlement{entitlements.EntitlementNetworkHost}
+	allowed := []string{string(entitlements.EntitlementNetworkHost)}
 
 	solveOpt := client.SolveOpt{
 		Exports:             exports,
@@ -126,7 +137,7 @@ func BuildDockerImageWithBuildKit(
 		CacheImports:        []client.CacheOptionsEntry{},
 		Session:             attachable,
 		FrontendAttrs:       opts,
-		LocalDirs:           locals,
+		LocalMounts:         locals,
 		AllowedEntitlements: allowed,
 	}
 

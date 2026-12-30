@@ -9,10 +9,10 @@ import (
 	"io"
 	"strings"
 
-	"github.com/docker/docker/api/types"
+	"github.com/docker/docker/api/types/build"
 	"github.com/docker/docker/api/types/image"
 	"github.com/docker/docker/client"
-	"github.com/docker/docker/pkg/archive"
+	"github.com/moby/go-archive"
 )
 
 type DockerImageBuildErrorDetail struct {
@@ -43,7 +43,7 @@ func BuildDockerImage(ctx context.Context, dockerfile string, tags []string, pus
 		buildArgs[arg] = &thisValue
 	}
 
-	opts := types.ImageBuildOptions{
+	opts := build.ImageBuildOptions{
 		NoCache:     noCache,
 		Dockerfile:  dockerfile,
 		Tags:        tags,
@@ -103,7 +103,7 @@ func BuildDockerImage(ctx context.Context, dockerfile string, tags []string, pus
 			return err
 		}
 
-		defer rd.Close()
+		defer func() { _ = rd.Close() }()
 
 		buf := new(strings.Builder)
 		_, err = io.Copy(buf, rd)
