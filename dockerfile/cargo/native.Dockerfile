@@ -1,14 +1,14 @@
-FROM rust:1-bullseye AS build-env
+FROM rust:1-trixie AS build-env
 
 RUN rustup component add rustfmt
 
-RUN apt update && apt install -y libssl1.1 libssl-dev openssl libclang-dev clang cmake libstdc++6
+RUN apt update && apt install -y libssl3 libssl-dev openssl libclang-dev clang cmake libstdc++6
 RUN if [ "$(uname -m)" = "aarch64" ]; then\
-      wget https://github.com/protocolbuffers/protobuf/releases/download/v21.8/protoc-21.8-linux-aarch_64.zip;\
-      unzip protoc-21.8-linux-aarch_64.zip -d /usr;\
+      wget https://github.com/protocolbuffers/protobuf/releases/download/v37.1/protoc-37.1-linux-aarch_64.zip;\
+      unzip protoc-37.1-linux-aarch_64.zip -d /usr;\
     elif [ "${TARGETARCH}" = "amd64" ]; then\
-      wget https://github.com/protocolbuffers/protobuf/releases/download/v21.8/protoc-21.8-linux-x86_64.zip;\
-      unzip protoc-21.8-linux-x86_64.zip -d /usr;\
+      wget https://github.com/protocolbuffers/protobuf/releases/download/v37.1/protoc-37.1-linux-x86_64.zip;\
+      unzip protoc-37.1-linux-x86_64.zip -d /usr;\
     fi
 
 ARG GITHUB_ORGANIZATION
@@ -160,7 +160,7 @@ RUN bash -c 'set -eux;\
   done'
 
 # Use minimal busybox from infra-toolkit image for final scratch image
-FROM ghcr.io/pfc-validator/infra-toolkit:v0.2.3 AS infra-toolkit
+FROM ghcr.io/pfc-validator/infra-toolkit:v0.2.4 AS infra-toolkit
 RUN addgroup --gid 1025 -S heighliner && adduser --uid 1025 -S heighliner -G heighliner
 
 # Use alpine to source the latest CA certificates

@@ -7,9 +7,13 @@ ARG TARGETARCH
 ARG BUILDARCH
 
 RUN if [ "${TARGETARCH}" = "arm64" ] && [ "${BUILDARCH}" != "arm64" ]; then\
-        wget -c https://storage.googleapis.com/strangelove-public/musl/aarch64-linux-musl-cross.tgz -O - | tar -xzvv --strip-components 1 -C /usr;\
+        wget -c https://musl.cc/aarch64-linux-musl-cross.tgz -O /tmp/musl-cross.tgz;\
+        echo "c909817856d6ceda86aa510894fa3527eac7989f0ef6e87b5721c58737a06c38  /tmp/musl-cross.tgz" | sha256sum -c -;\
+        tar -xzvv --strip-components 1 -C /usr -f /tmp/musl-cross.tgz;\
     elif [ "${TARGETARCH}" = "amd64" ] && [ "${BUILDARCH}" != "amd64" ]; then\
-        wget -c https://storage.googleapis.com/strangelove-public/musl/x86_64-linux-musl-cross.tgz -O - | tar -xzvv --strip-components 1 -C /usr;\
+        wget -c https://musl.cc/x86_64-linux-musl-cross.tgz -O /tmp/musl-cross.tgz;\
+        echo "c5d410d9f82a4f24c549fe5d24f988f85b2679b452413a9f7e5f7b956f2fe7ea  /tmp/musl-cross.tgz" | sha256sum -c -;\
+        tar -xzvv --strip-components 1 -C /usr -f /tmp/musl-cross.tgz;\
     fi
 
 ARG GITHUB_ORGANIZATION
@@ -104,7 +108,7 @@ RUN bash -c 'set -eux;\
   LIBRARIES_ARR=($LIBRARIES_ENV); for LIBRARY in "${LIBRARIES_ARR[@]}"; do cp $LIBRARY /root/lib/; done'
 
 # Use minimal busybox from infra-toolkit image for final scratch image
-FROM ghcr.io/pfc-validator/infra-toolkit:v0.2.3 AS infra-toolkit
+FROM ghcr.io/pfc-validator/infra-toolkit:v0.2.4 AS infra-toolkit
 RUN addgroup --gid 1025 -S heighliner && adduser --uid 1025 -S heighliner -G heighliner
 
 # Use alpine to source the latest CA certificates
