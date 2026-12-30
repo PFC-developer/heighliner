@@ -8,6 +8,8 @@
     - /go/bin/oraid
   build-env:
     - BUILD_TAGS=muslc
+  # go.mod pins Go 1.23.6, which was never published for alpine3.22.
+  alpine-version: "3.21"
 
 - name: orai-sec
   dockerfile: none

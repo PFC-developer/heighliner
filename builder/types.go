@@ -1,5 +1,9 @@
 package builder
 
+// DefaultContainerRegistry is the registry images are named after and pushed to
+// when --registry/-r is not provided.
+const DefaultContainerRegistry = "ghcr.io/pfc-developer/heighliner"
+
 type DockerfileType string
 
 const (

@@ -122,7 +122,7 @@ FROM scratch
 # Copy the shell first so the legacy builder initializes the stage for the requested platform.
 COPY --from=infra-toolkit /busybox/busybox /bin/sh
 
-LABEL org.opencontainers.image.source="https://github.com/strangelove-ventures/heighliner"
+LABEL org.opencontainers.image.source="https://github.com/PFC-developer/heighliner"
 
 WORKDIR /bin
 
