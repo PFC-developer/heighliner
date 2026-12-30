@@ -9,12 +9,34 @@ on:
   push:
     branches:
       - main
+
+# Jobs run on the dedicated heighliner-builder set (public repo). The guards
+# mirror Pledge: trusted operator only; pull_request jobs also require a
+# same-repository head and the PR author to be the operator.
+permissions:
+  contents: read
+
 jobs:
   pre-commit:
-    runs-on: ubuntu-latest
+    if: >-
+      github.repository == 'PFC-developer/heighliner' &&
+      github.actor_id == '81114960' &&
+      github.actor == 'PFC-developer' &&
+      github.triggering_actor == 'PFC-developer' &&
+      (github.event_name == 'push' ||
+       (github.event_name == 'pull_request' &&
+        github.event.pull_request.head.repo.full_name == github.repository &&
+        github.event.pull_request.user.id == 81114960))
+    runs-on: heighliner-builder
     steps:
-      - uses: actions/checkout@v3
+      - uses: actions/checkout@v4
+      # pre-commit/action installs itself with pip. The runner image has no
+      # pip and its system Python is PEP 668 externally-managed, so provide a
+      # standalone Python (downloaded over HTTPS) first.
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
       - uses: pre-commit/action@v3.0.0
       - uses: pre-commit-ci/lite-action@v1.0.1
         # This will tell git to always run the pre-commit hook, even if the commit is a fast-forward
-        if: always() 
+        if: always()
