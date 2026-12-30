@@ -1,0 +1,7 @@
+{
+  "ignorePatterns": [
+    {
+      "pattern": "^https://static\\.wikia\\.nocookie\\.net/"
+    }
+  ]
+}
