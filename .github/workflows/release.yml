@@ -2,14 +2,24 @@ name: "Release"
 
 on:
   push:
-    branches: 
+    branches:
       - "RC[0-9]/**"
     tags:
       - "v[0-9]+.[0-9]+.[0-9]+" # Push events to matching v*, i.e. v1.0, v20.15.10
 
+# Jobs run on the dedicated heighliner-builder set (public repo). The guards
+# mirror Pledge: trusted operator only, push events only. Token permissions
+# are deliberately left at the repository default: goreleaser must be able to
+# write the release.
 jobs:
   goreleaser:
-    runs-on: ubuntu-latest
+    if: >-
+      github.repository == 'PFC-developer/heighliner' &&
+      github.actor_id == '81114960' &&
+      github.actor == 'PFC-developer' &&
+      github.triggering_actor == 'PFC-developer' &&
+      github.event_name == 'push'
+    runs-on: heighliner-builder
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -18,7 +28,7 @@ jobs:
 
       - uses: actions/setup-go@v4
 
-      - run: echo ":rocket::rocket::rocket:" > ../release_notes.md 
+      - run: echo ":rocket::rocket::rocket:" > ../release_notes.md
         if: startsWith(github.ref, 'refs/tags/')
 
       - name: Release

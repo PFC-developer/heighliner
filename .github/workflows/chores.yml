@@ -3,31 +3,66 @@ name: chores
 on:
   pull_request:
 
+# Jobs run on the dedicated heighliner-builder set (public repo). The guards
+# mirror Pledge: trusted operator only, same-repository head, PR author check.
+permissions:
+  contents: read
+
 jobs:
   link-check:
-    runs-on: ubuntu-latest
+    if: >-
+      github.repository == 'PFC-developer/heighliner' &&
+      github.actor_id == '81114960' &&
+      github.actor == 'PFC-developer' &&
+      github.triggering_actor == 'PFC-developer' &&
+      github.event_name == 'pull_request' &&
+      github.event.pull_request.head.repo.full_name == github.repository &&
+      github.event.pull_request.user.id == 81114960
+    runs-on: heighliner-builder
     steps:
       - uses: actions/checkout@v4
       - uses: gaurav-nelson/github-action-markdown-link-check@1.0.15
 
   typos:
-    runs-on: ubuntu-latest
+    if: >-
+      github.repository == 'PFC-developer/heighliner' &&
+      github.actor_id == '81114960' &&
+      github.actor == 'PFC-developer' &&
+      github.triggering_actor == 'PFC-developer' &&
+      github.event_name == 'pull_request' &&
+      github.event.pull_request.head.repo.full_name == github.repository &&
+      github.event.pull_request.user.id == 81114960
+    runs-on: heighliner-builder
     steps:
       - uses: actions/checkout@v4
+      # The runner image has no pip and its system Python is PEP 668
+      # externally-managed; apt is blocked by the 443-only egress policy.
+      # setup-python provides a standalone Python downloaded over HTTPS.
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
       - name: Run codespell
         continue-on-error: true
         run: |
+          pip install codespell
           # .codespellrc is used
-          sudo apt-get install codespell -y
           codespell -w --config .codespellrc
           exit $?
   pr-title-format:
     name: Lint PR Title
+    if: >-
+      github.repository == 'PFC-developer/heighliner' &&
+      github.actor_id == '81114960' &&
+      github.actor == 'PFC-developer' &&
+      github.triggering_actor == 'PFC-developer' &&
+      github.event_name == 'pull_request' &&
+      github.event.pull_request.head.repo.full_name == github.repository &&
+      github.event.pull_request.user.id == 81114960
     permissions:
       pull-requests: read
       statuses: write
       contents: read
-    runs-on: ubuntu-latest
+    runs-on: heighliner-builder
     steps:
       - uses: amannn/action-semantic-pull-request@v5.4.0
         env:
