@@ -125,9 +125,11 @@ WORKDIR /bin
 
 # Install minimal busybox image as shell binary (will create hardlinks for the rest of the binaries to this data)
 COPY --from=infra-toolkit /busybox/busybox /bin/sh
+# ln creates hardlinks for exposed binaries from infra-toolkit min config
+COPY --from=infra-toolkit /busybox/busybox /bin/ln
 
-# Hard-link the write utils needed to assemble the image (same inode as /bin/sh; removed at the end)
-RUN for b in ln mv rm mkdir dirname; do ln sh $b; done
+# Hard-link the remaining write utils needed to assemble the image (same inode as /bin/sh; removed at the end)
+RUN for b in mv rm mkdir dirname; do ln sh $b; done
 
 # Install jq
 COPY --from=infra-toolkit /usr/local/bin/jq /bin/
