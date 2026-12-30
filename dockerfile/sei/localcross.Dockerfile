@@ -7,9 +7,13 @@ ARG TARGETARCH
 ARG BUILDARCH
 
 RUN if [ "${TARGETARCH}" = "arm64" ] && [ "${BUILDARCH}" != "arm64" ]; then\
-        wget -c https://musl.cc/aarch64-linux-musl-cross.tgz -O - | tar -xzvv --strip-components 1 -C /usr;\
+        wget -c https://musl.cc/aarch64-linux-musl-cross.tgz -O /tmp/musl-cross.tgz;\
+        echo "c909817856d6ceda86aa510894fa3527eac7989f0ef6e87b5721c58737a06c38  /tmp/musl-cross.tgz" | sha256sum -c -;\
+        tar -xzvv --strip-components 1 -C /usr -f /tmp/musl-cross.tgz;\
     elif [ "${TARGETARCH}" = "amd64" ] && [ "${BUILDARCH}" != "amd64" ]; then\
-        wget -c https://musl.cc/x86_64-linux-musl-cross.tgz -O - | tar -xzvv --strip-components 1 -C /usr;\
+        wget -c https://musl.cc/x86_64-linux-musl-cross.tgz -O /tmp/musl-cross.tgz;\
+        echo "c5d410d9f82a4f24c549fe5d24f988f85b2679b452413a9f7e5f7b956f2fe7ea  /tmp/musl-cross.tgz" | sha256sum -c -;\
+        tar -xzvv --strip-components 1 -C /usr -f /tmp/musl-cross.tgz;\
     fi
 
 ARG GITHUB_ORGANIZATION
@@ -132,11 +136,8 @@ RUN bash -c 'set -eux;\
   done'
 
 # Use minimal busybox from infra-toolkit image for final scratch image
-FROM ghcr.io/pfc-validator/infra-toolkit:v0.2.3 AS infra-toolkit
+FROM ghcr.io/pfc-validator/infra-toolkit:v0.2.4 AS infra-toolkit
 RUN addgroup --gid 1025 -S heighliner && adduser --uid 1025 -S heighliner -G heighliner
-
-# Use ln and rm from full featured busybox for assembling final image
-FROM busybox:1.34.1-musl AS busybox-full
 
 # Use alpine to source the latest CA certificates
 FROM alpine:3 as alpine-3
@@ -148,11 +149,11 @@ LABEL org.opencontainers.image.source="https://github.com/PFC-developer/heighlin
 
 WORKDIR /bin
 
-# Install ln (for making hard links) and rm (for cleanup) from full busybox image (will be deleted, only needed for image assembly)
-COPY --from=busybox-full /bin/ln /bin/mv /bin/rm /bin/mkdir /bin/dirname ./
-
 # Install minimal busybox image as shell binary (will create hardlinks for the rest of the binaries to this data)
 COPY --from=infra-toolkit /busybox/busybox /bin/sh
+
+# Hard-link the write utils needed to assemble the image (same inode as /bin/sh; removed at the end)
+RUN for b in ln mv rm mkdir dirname; do ln sh $b; done
 
 # Install jq
 COPY --from=infra-toolkit /usr/local/bin/jq /bin/

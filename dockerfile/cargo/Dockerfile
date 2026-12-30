@@ -1,4 +1,4 @@
-FROM --platform=$BUILDPLATFORM rust:1-bullseye AS build-env
+FROM --platform=$BUILDPLATFORM rust:1-trixie AS build-env
 
 RUN rustup component add rustfmt
 
@@ -8,8 +8,8 @@ ENV TARGETARCH ${TARGETARCH}
 
 RUN if [ "${TARGETARCH}" = "arm64" ]; then\
       rustup target add aarch64-unknown-linux-gnu;\
-      wget https://github.com/protocolbuffers/protobuf/releases/download/v21.8/protoc-21.8-linux-aarch_64.zip;\
-      unzip protoc-21.8-linux-aarch_64.zip -d /usr;\
+      wget https://github.com/protocolbuffers/protobuf/releases/download/v37.1/protoc-37.1-linux-aarch_64.zip;\
+      unzip protoc-37.1-linux-aarch_64.zip -d /usr;\
       if [ "${BUILDARCH}" != "arm64" ]; then\
         dpkg --add-architecture arm64;\
         apt update && apt install -y gcc-aarch64-linux-gnu g++-aarch64-linux-gnu;\
@@ -19,11 +19,11 @@ RUN if [ "${TARGETARCH}" = "arm64" ]; then\
       else\
         apt update;\
       fi;\
-      apt install -y libssl1.1:arm64 libssl-dev:arm64 openssl:arm64 libclang-dev clang cmake libstdc++6:arm64;\
+      apt install -y libssl3:arm64 libssl-dev:arm64 openssl:arm64 libclang-dev clang cmake libstdc++6:arm64;\
     elif [ "${TARGETARCH}" = "amd64" ]; then\
       rustup target add x86_64-unknown-linux-gnu;\
-      wget https://github.com/protocolbuffers/protobuf/releases/download/v21.8/protoc-21.8-linux-x86_64.zip;\
-      unzip protoc-21.8-linux-x86_64.zip -d /usr;\
+      wget https://github.com/protocolbuffers/protobuf/releases/download/v37.1/protoc-37.1-linux-x86_64.zip;\
+      unzip protoc-37.1-linux-x86_64.zip -d /usr;\
       if [ "${BUILDARCH}" != "amd64" ]; then\
         dpkg --add-architecture amd64; apt update;\
         apt update && apt install -y gcc-x86_64-linux-gnu g++-x86_64-linux-gnu;\
@@ -33,7 +33,7 @@ RUN if [ "${TARGETARCH}" = "arm64" ]; then\
       else\
         apt update;\
       fi;\
-      apt install -y libssl1.1:amd64 libssl-dev:amd64 openssl:amd64 libclang-dev clang cmake libstdc++6:amd64;\
+      apt install -y libssl3:amd64 libssl-dev:amd64 openssl:amd64 libclang-dev clang cmake libstdc++6:amd64;\
     fi
 
 ARG GITHUB_ORGANIZATION
@@ -146,15 +146,15 @@ RUN bash -c 'set -eux;\
   done'
 
 # Use minimal busybox from infra-toolkit image for final scratch image
-FROM ghcr.io/pfc-validator/infra-toolkit:v0.2.3 AS infra-toolkit
+FROM ghcr.io/pfc-validator/infra-toolkit:v0.2.4 AS infra-toolkit
 RUN addgroup --gid 1025 -S heighliner && adduser --uid 1025 -S heighliner -G heighliner
 
 # Use alpine to source the latest CA certificates
 FROM alpine:3 as alpine-3
 
 # Use TARGETARCH image for determining necessary libs
-FROM rust:1-bullseye as target-arch-libs
-RUN apt update && apt install -y libssl1.1 openssl clang libstdc++6
+FROM rust:1-trixie as target-arch-libs
+RUN apt update && apt install -y libssl3 openssl clang libstdc++6
 
 ARG TARGETARCH
 ENV TARGETARCH=$TARGETARCH

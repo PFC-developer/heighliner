@@ -1,4 +1,4 @@
-FROM golang:bullseye AS build-env
+FROM golang:trixie AS build-env
 
 ARG PRE_BUILD
 ARG VERSION
@@ -32,7 +32,7 @@ ARG LIBRARIES
 ENV LIBRARIES_ENV ${LIBRARIES}
 RUN bash -c 'LIBRARIES_ARR=($LIBRARIES_ENV); for LIBRARY in "${LIBRARIES_ARR[@]}"; do cp $LIBRARY /root/lib/; done'
 
-FROM debian:bullseye
+FROM debian:trixie
 
 LABEL org.opencontainers.image.source="https://github.com/PFC-developer/heighliner"
 

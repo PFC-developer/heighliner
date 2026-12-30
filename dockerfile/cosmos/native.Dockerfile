@@ -110,7 +110,7 @@ RUN bash -c 'set -eux;\
   done'
 
 # Use minimal busybox from infra-toolkit image for final scratch image
-FROM ghcr.io/pfc-validator/infra-toolkit:v0.2.3 AS infra-toolkit
+FROM ghcr.io/pfc-validator/infra-toolkit:v0.2.4 AS infra-toolkit
 RUN addgroup --gid 1025 -S heighliner && adduser --uid 1025 -S heighliner -G heighliner
 
 # Use alpine to source the latest CA certificates
