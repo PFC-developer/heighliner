@@ -3,3 +3,10 @@ repos:
     rev: v6.0.0
     hooks:
       - id: check-yaml
+  # Lints .github/workflows/*.yaml; .github/actionlint.yaml declares the
+  # self-hosted runner label. `language: golang`, so a Go toolchain must be on
+  # PATH wherever pre-commit runs (CI adds actions/setup-go).
+  - repo: https://github.com/rhysd/actionlint
+    rev: v1.7.12
+    hooks:
+      - id: actionlint

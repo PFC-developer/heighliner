@@ -11,6 +11,9 @@ on:
 # Jobs run on the dedicated heighliner-builder set (public repo). The guards
 # mirror Pledge: trusted operator only; pull_request jobs also require a
 # same-repository head and the PR author to be the operator.
+# Dependabot PRs are also trusted: actor, triggering actor and PR author must
+# all be dependabot[bot] (id 49699333) on a same-repository head. GitHub runs
+# those workflows with a read-only token and no secrets.
 permissions:
   contents: read
 
@@ -19,13 +22,20 @@ jobs:
     name: lint
     if: >-
       github.repository == 'PFC-developer/heighliner' &&
-      github.actor_id == '81114960' &&
-      github.actor == 'PFC-developer' &&
-      github.triggering_actor == 'PFC-developer' &&
-      (github.event_name == 'push' ||
+      ((github.event_name == 'push' &&
+        github.actor_id == '81114960' &&
+        github.actor == 'PFC-developer' &&
+        github.triggering_actor == 'PFC-developer') ||
        (github.event_name == 'pull_request' &&
         github.event.pull_request.head.repo.full_name == github.repository &&
-        github.event.pull_request.user.id == 81114960))
+        ((github.actor_id == '81114960' &&
+          github.actor == 'PFC-developer' &&
+          github.triggering_actor == 'PFC-developer' &&
+          github.event.pull_request.user.id == 81114960) ||
+         (github.actor_id == '49699333' &&
+          github.actor == 'dependabot[bot]' &&
+          github.triggering_actor == 'dependabot[bot]' &&
+          github.event.pull_request.user.id == 49699333))))
     runs-on: heighliner-builder
     steps:
       - uses: actions/checkout@v7
