@@ -1,0 +1,31 @@
+# Weekly dependency update PRs. Dependabot PRs are trusted by the workflow
+# guards (actor dependabot[bot]) and run the same CI as operator PRs. Their
+# titles must satisfy the semantic-pull-request check, hence the prefixes.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+    open-pull-requests-limit: 5
+    commit-message:
+      prefix: chore(ci)
+    groups:
+      github-actions:
+        patterns: ["*"]
+
+  # Major module bumps arrive as individual PRs; minor/patch are grouped.
+  - package-ecosystem: gomod
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+    open-pull-requests-limit: 5
+    commit-message:
+      prefix: chore(deps)
+    groups:
+      go-minor-and-patch:
+        update-types:
+          - minor
+          - patch
